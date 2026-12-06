@@ -164,7 +164,9 @@ table.t th{background:#f3f3f3}
 .album .ph{height:110px;margin-bottom:8px}
 
 /* mobile */
-.mtog{display:none;background:#333;color:#fff;border:0;border-radius:4px;font:inherit;font-weight:600;font-size:15px;padding:8px 14px;cursor:pointer}
+.fopen,.fhead,.fshow{display:none}
+.mtog{display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;padding:0;background:#333;color:#fff;border:0;border-radius:4px;font:400 26px/1 Arial,sans-serif;cursor:pointer}
+.mtog i{display:block;width:22px;height:2px;background:#fff;border-radius:1px}
 @media (max-width:760px){
  .wrap{padding:0 16px}
  h1{font-size:28px} h2{font-size:22px}
@@ -173,7 +175,8 @@ table.t th{background:#f3f3f3}
  .hrow,.hdr.thin .hrow{flex-wrap:wrap;height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}
  .logo,.hdr.thin .logo{margin-right:auto;font-size:16px}
  .crest{width:30px;height:30px}
- .mtog{display:inline-block}
+ .mtog{display:inline-flex}
+ .box select{font-size:16px}
  .htools{gap:12px}
  .nav{display:none;order:3;flex-basis:100%;flex-direction:column;gap:0;margin-top:6px;border-top:1px solid #ddd}
  .hdr.mopen .nav{display:flex}
@@ -197,7 +200,17 @@ table.t th{background:#f3f3f3}
  .svc a{padding:14px 8px;text-align:center}
  .news-main{grid-template-columns:1fr}
  .event{grid-template-columns:1fr;gap:4px}
- .cat{grid-template-columns:1fr}
+ .cat{grid-template-columns:1fr;gap:0}
+ .fopen{display:inline-flex;align-items:center;gap:8px;justify-self:start;border:2px solid #333;background:#fff;border-radius:4px;font:inherit;font-weight:600;padding:10px 18px;margin-bottom:14px;cursor:pointer}
+ .fopen .fk{background:#333;color:#fff;border-radius:10px;font-size:13px;padding:1px 7px}
+ .filters{display:none}
+ .filters.open{display:block;position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto;padding:0 16px 96px}
+ .fhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:16px;font-size:20px}
+ .fx{width:44px;height:44px;border:0;background:none;font:400 32px/1 Arial,sans-serif;cursor:pointer;color:#1f1f1f}
+ .fshow{display:block;position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;border-top:1px solid #ddd}
+ .fshow .btn{width:100%;border:0;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+ .filters label{font-size:16px;padding:9px 0;border-bottom:1px solid #f0f0f0;gap:12px}
+ .filters input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
  .tabs{overflow-x:auto;gap:4px}
  .tabs a{flex:none;padding:8px 12px;white-space:nowrap}
  .keyrow{grid-template-columns:1fr 1fr}
@@ -215,12 +228,36 @@ table.t th{background:#f3f3f3}
  table.t{display:block;overflow-x:auto}
  .people{grid-template-columns:1fr}
  .box[style*="display:flex"]{flex-wrap:wrap}
- .box input{min-width:0;flex:1 1 100% !important}
+ .box input{min-width:0;flex:1 1 0 !important}
+ .box:has(select) input{flex-basis:100% !important}
  .box select{flex:1 1 40%}
  .doc .dmeta{display:block;margin-left:0}
  .stub{padding:18px}
  footer .grid{gap:24px}
+ .ph[style*="height"]{height:auto !important;aspect-ratio:16/9}
+ .ncard .ph{height:auto;aspect-ratio:16/9}
+ .news-main{gap:12px}
+ .news-main h3{font-size:22px !important}
+ .hero h1{font-size:28px}
+ .svc .ic{width:28px;height:28px}
+ table.t{font-size:14px}
+ table.t th,table.t td{padding:8px 8px}
+ .tabs{flex-wrap:wrap;overflow:visible;border-bottom:0;gap:6px;margin-bottom:20px}
+ .tabs a,.tabs a.on{border:1px solid #bbb;border-radius:4px;padding:8px 12px}
+ .tabs a.on{border-color:#333}
+ .facbar nav{flex-wrap:wrap;overflow:visible;white-space:normal;gap:2px 16px}
+ .hdr.mopen.hp .nav button:not(.on){display:none}
+ .hdr.mopen .nav button::after{content:'›';float:right;color:#888;font-weight:400}
+ .hdr.mopen.hp .nav button.on{background:none;border-bottom-color:#ddd}
+ .hdr.mopen.hp .nav button.on::after{content:none}
+ .hdr.mopen.hp .nav button.on::before{content:'‹ ';color:#888;font-weight:400}
+ .hdr.mopen .panel{border-top:0}
+ .hdr.mopen .panel .ptop{display:none}
+ .hdr.mopen .panel .wrap{padding-top:4px}
+ .hdr.mopen .panel .pgroup .gt{font-size:17px}
+ .hdr.mopen .panel .pgroup li a{padding:7px 0;font-size:16px}
 }
+@media (max-width:380px){ .crest{display:none} .logo,.hdr.thin .logo{font-size:15px} .htools{gap:10px;font-size:15px} .hrow{gap:6px} }
 </style>
 </head>
 <body>
@@ -298,10 +335,10 @@ let mobNav = false;
 /* ===== Шапка й меню ===== */
 function header(opts={}){
   const thin = !!opts.faculty;
-  let h = `<header class="hdr${thin?' thin':''}${mobNav?' mopen':''}"><div class="wrap hrow">
+  let h = `<header class="hdr${thin?' thin':''}${mobNav?' mopen':''}${openPanel?' hp':''}"><div class="wrap hrow">
    <a class="logo" href="#/"><span class="crest"></span>НУБіП України</a>
    <div class="nav">${MENU.map(s=>`<button data-sec="${s.id}" class="${openPanel===s.id||opts.active===s.id?'on':''}">${s.t}</button>`).join('')}</div>
-   <div class="htools"><a href="#/poshuk">Пошук</a><a href="#/">EN</a><button class="mtog" onclick="mobNav=!mobNav;if(!mobNav)openPanel=null;render()">${mobNav?'Закрити':'Меню'}</button></div></div>`;
+   <div class="htools"><a href="#/poshuk">Пошук</a><a href="#/">EN</a><button class="mtog" aria-label="${mobNav?'Закрити меню':'Меню'}" aria-expanded="${mobNav}" onclick="mobNav=!mobNav;if(!mobNav)openPanel=null;render()">${mobNav?'×':'<i></i><i></i><i></i>'}</button></div></div>`;
   if(openPanel) h += panel(sec(openPanel));
   h += `</header>`;
   if(opts.faculty) h += facultyBar(opts.facTab);
@@ -645,7 +682,9 @@ const FTEST = {
  subj:(c,v)=>(c.best||[]).includes(v)
 };
 function fpass(c, skip){ return Object.keys(FILT).every(k=>k===skip || !FILT[k].size || [...FILT[k]].some(v=>FTEST[k](c,v))); }
-function frerender(){ const y=scrollY; render(); scrollTo(0,y); }
+let FOPEN = false;
+function frerender(){ const y=scrollY, f=document.querySelector('.filters.open'), fy=f?f.scrollTop:0; render(); scrollTo(0,y); const f2=document.querySelector('.filters.open'); if(f2) f2.scrollTop=fy; }
+function fshow(v){ FOPEN=v; frerender(); }
 function fset(k,i){ const v=fopts()[k][i]; FILT[k].has(v)?FILT[k].delete(v):FILT[k].add(v); frerender(); }
 function fclear(){ Object.values(FILT).forEach(x=>x.clear()); frerender(); }
 function nProg(n){ const m10=n%10, m100=n%100; return n+' '+(m10===1&&m100!==11?'програма':(m10>=2&&m10<=4&&(m100<12||m100>14))?'програми':'програм'); }
@@ -680,8 +719,11 @@ FILLED['vstup/bakalavrat'] = (rest=[]) => {
   ${howToApply()}
   <h2 style="margin-top:44px" id="kataloh">Обери програму</h2>
   <div class="cat">
-   <div class="filters">
+   ${(()=>{const k=Object.values(FILT).reduce((a,x)=>a+x.size,0);return `<button class="fopen" onclick="fshow(true)">Фільтри${k?` <span class="fk">${k}</span>`:''}</button>`})()}
+   <div class="filters${FOPEN?' open':''}">
+    <div class="fhead"><b>Фільтри</b><button class="fx" aria-label="Закрити фільтри" onclick="fshow(false)">×</button></div>
     ${filterGroups()}
+    <div class="fshow"><button class="btn" onclick="fshow(false)">Показати ${nProg(CAT.filter(c=>fpass(c,null)).length)}</button></div>
    </div>
    <div>${catResults()}</div>
   </div>`;
@@ -879,7 +921,7 @@ function render(){
   const h = location.hash.replace(/^#\/?/,'');
   const parts = h.split('/').filter(Boolean);
   let html;
-  if(parts[0]==='menu'){ openPanel=parts[1]; if(parts[2]) EXPANDED.add(parts[1]+'/'+parts[2]); html=home(); }
+  if(parts[0]==='menu'){ openPanel=parts[1]; if(innerWidth<=760) mobNav=true; if(parts[2]) EXPANDED.add(parts[1]+'/'+parts[2]); html=home(); }
   else if(!parts.length){ html=home(); }
   else if(parts[0]==='fakultet'){ html=(FILLED['fakultet']||(()=>home()))(parts.slice(1)); }
   else if(FILLED[parts.join('/')]){ html=FILLED[parts.join('/')](); }
@@ -894,10 +936,11 @@ function render(){
     else html=stubPage(w.s,w.g,w.item);
   } else html=home();
   document.getElementById('app').innerHTML = html ;
+  document.body.style.overflow = document.querySelector('.filters.open') && innerWidth<=760 ? 'hidden' : '';
   document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{ openPanel = openPanel===b.dataset.sec?null:b.dataset.sec; const y=scrollY; render(); scrollTo(0,y); });
   const tgt=document.getElementById('go-'+parts[parts.length-1]); if(tgt) tgt.scrollIntoView();
 }
-window.addEventListener('hashchange',()=>{ openPanel=null; mobNav=false; scrollTo(0,0); render(); });
+window.addEventListener('hashchange',()=>{ openPanel=null; mobNav=false; FOPEN=false; scrollTo(0,0); render(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&openPanel){openPanel=null;render();} });
 render();
 </script>
